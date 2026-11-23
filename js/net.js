@@ -1,5 +1,5 @@
 var SOURCE_KEY = "meigen-source-v1";
-var NET_CACHE_KEY = "meigen-net-cache-v3";
+var NET_CACHE_KEY = "meigen-net-cache-v4";
 var NET_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
 var NET_API =
   "https://ja.wikiquote.org/w/api.php?action=query&prop=revisions&rvslots=main&rvprop=content&format=json&origin=*&redirects=1";
@@ -12,6 +12,7 @@ var NET_PAGES = [
   "松尾芭蕉",
   "鴨長明",
   "吉田兼好",
+  "清少納言",
   "道元",
   "親鸞",
   "聖徳太子",
@@ -29,6 +30,11 @@ var NET_PAGES = [
   "中島敦",
   "石川啄木",
   "寺田寅彦",
+  "貝原益軒",
+  "二宮尊徳",
+  "上杉鷹山",
+  "安岡正篤",
+  "柳生宗矩",
   "アルベルト・アインシュタイン",
   "孔子",
   "老子",
@@ -39,6 +45,11 @@ var NET_PAGES = [
   "アリストテレス",
   "プラトン",
   "ルキウス・アンナエウス・セネカ",
+  "エピクテトス",
+  "ホラティウス",
+  "フランシス・ベーコン (哲学者)",
+  "ミシェル・ド・モンテーニュ",
+  "ラ・ロシュフコー",
   "ウィリアム・シェイクスピア",
   "ヨハン・ヴォルフガング・フォン・ゲーテ",
   "マハトマ・ガンジー",
@@ -99,6 +110,11 @@ function isUsableNetQuote(text) {
   if (/(冒頭|所収|補遺|辞世)/.test(text) && text.length < 50) return false;
   if (/をんで/.test(text)) return false;
   if (/[…\.]{2,}$/.test(text) && text.length < 24) return false;
+  if (/同種の[諺格言]|類句|異訳|^[日英独仏中][：:]/.test(text)) return false;
+  if (/^(これは|この言葉|次の|上記の)/.test(text)) return false;
+  if (/といわれる[。．]?$|ともいわれる[。．]?$/.test(text) && text.length < 40) {
+    return false;
+  }
   var cjk = cjkCount(text);
   if (cjk < 4) return false;
   if (cjk / text.length < 0.2) return false;
@@ -124,9 +140,33 @@ function netQuoteId(speaker, text) {
   return "net-" + (h >>> 0).toString(16);
 }
 
+function finishQuote(speaker, text, source, quotes) {
+  var body = String(text || "");
+  var note = String(source || "");
+  var dashed = body.split(/\s*--\s*/);
+  if (dashed.length > 1) {
+    body = dashed[0];
+    if (!note) note = dashed.slice(1).join(" ");
+  }
+  var wikiSrc = body.split(/\s*Wikisource/i);
+  if (wikiSrc.length > 1) {
+    body = wikiSrc[0].trim();
+    if (!note) note = "Wikisource" + wikiSrc.slice(1).join(" ");
+  }
+  body = body.replace(/[。．]\s*$/, "。").trim();
+  if (!isUsableNetQuote(body)) return;
+  quotes.push({
+    id: netQuoteId(speaker, body),
+    text: body,
+    speaker: speaker,
+    source: formatNetSource(note)
+  });
+}
+
 function parseWikiquotePage(speaker, wikitext) {
   var quotes = [];
   var skip = false;
+  var expectNested = false;
   var lines = String(wikitext || "").split(/\r?\n/);
   var i = 0;
   while (i < lines.length) {
@@ -134,6 +174,7 @@ function parseWikiquotePage(speaker, wikitext) {
     var heading = /^(=+)\s*(.+?)\s*\1\s*$/.exec(line);
     if (heading) {
       skip = SKIP_HEADING.test(heading[2]);
+      expectNested = false;
       i += 1;
       continue;
     }
@@ -141,14 +182,36 @@ function parseWikiquotePage(speaker, wikitext) {
       i += 1;
       continue;
     }
+    var def = /^;\s*(.+)$/.exec(line);
+    if (def) {
+      expectNested = false;
+      var defText = stripWiki(def[1]);
+      var defSource = "";
+      var d = i + 1;
+      while (d < lines.length && /^:\s*/.test(lines[d]) && !/^;\s*/.test(lines[d])) {
+        if (/^\*\s/.test(lines[d])) break;
+        var defPiece = stripWiki(lines[d].replace(/^:\s*/, ""));
+        if (defPiece) defSource += (defSource ? " " : "") + defPiece;
+        d += 1;
+      }
+      finishQuote(speaker, defText, defSource, quotes);
+      i = d;
+      continue;
+    }
     var star = /^(\*{1,2})\s*(?!:)(.*)$/.exec(line);
     if (star) {
       var depth = star[1].length;
       var next = lines[i + 1] || "";
       if (depth === 1 && /^\*{2}\s*(?!:)/.test(next)) {
+        expectNested = true;
         i += 1;
         continue;
       }
+      if (depth === 2 && !expectNested) {
+        i += 1;
+        continue;
+      }
+      if (depth === 1) expectNested = false;
       var text = stripWiki(star[2]);
       var source = "";
       var j = i + 1;
@@ -158,27 +221,11 @@ function parseWikiquotePage(speaker, wikitext) {
         if (piece) source += (source ? " " : "") + piece;
         j += 1;
       }
-      var dashed = text.split(/\s*--\s*/);
-      if (dashed.length > 1) {
-        text = dashed[0];
-        if (!source) source = dashed.slice(1).join(" ");
-      }
-      var wikiSrc = text.split(/\s*Wikisource/i);
-      if (wikiSrc.length > 1) {
-        text = wikiSrc[0].trim();
-        if (!source) source = "Wikisource" + wikiSrc.slice(1).join(" ");
-      }
-      if (isUsableNetQuote(text)) {
-        quotes.push({
-          id: netQuoteId(speaker, text),
-          text: text,
-          speaker: speaker,
-          source: formatNetSource(source)
-        });
-      }
+      finishQuote(speaker, text, source, quotes);
       i = j;
       continue;
     }
+    if (!/^\*{2}/.test(line)) expectNested = false;
     i += 1;
   }
   return quotes;

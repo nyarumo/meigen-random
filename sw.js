@@ -1,4 +1,4 @@
-var CACHE = "meigen-shell-v4";
+var CACHE = "meigen-shell-v5";
 var ASSETS = [
   "./",
   "./index.html",

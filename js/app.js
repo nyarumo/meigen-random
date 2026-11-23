@@ -14,7 +14,7 @@
   var kindButtons = document.querySelectorAll("[data-kind]");
   var current = null;
   var mode = "both";
-  var kind = "quote";
+  var kind = "all";
   var netQuotes = [];
   var netWords = { yojijukugo: [], koji: [], kotowaza: [], kanyouku: [] };
   var quotePromise = null;
@@ -28,12 +28,12 @@
     all: "今日のことば"
   };
   var ANOTHER = {
+    all: "別のもの",
     quote: "別の名言",
-    expression: "別の慣用表現",
-    all: "別のもの"
+    expression: "別の慣用表現"
   };
   var LABELS = {
-    quote: "名言",
+    quote: "名言・格言",
     yojijukugo: "四字熟語",
     koji: "故事成語",
     kotowaza: "諺",

@@ -77,6 +77,39 @@ assert.ok(
   })
 );
 
+const franklinNotes = parseWikiquotePage(
+  "ベンジャミン・フランクリン",
+  [
+    "*生きるために食べろ、食べるために生きるな。",
+    "*:Eat to live, and not live to eat.",
+    "**フランスに同種の諺がある。",
+    "*早寝早起きは、人を健康で裕福で賢くする。",
+    "*:Early to bed and early to rise, makes a man healthy, wealthy and wise."
+  ].join("\n")
+);
+assert.ok(
+  franklinNotes.some(function (q) {
+    return q.text.indexOf("生きるために食べろ") !== -1;
+  })
+);
+assert.ok(
+  franklinNotes.every(function (q) {
+    return q.text.indexOf("同種の諺") === -1;
+  }),
+  "skips nested proverb notes under a quote"
+);
+
+const epictetus = parseWikiquotePage(
+  "エピクテトス",
+  [
+    ";我々は、自らの力の及ぶことを最善の状態に整え、それ以外のものについては、その本性のままに用いねばならない。",
+    ":対話篇 1、第1章"
+  ].join("\n")
+);
+assert.strictEqual(epictetus.length, 1);
+assert.ok(epictetus[0].text.indexOf("自らの力の及ぶこと") !== -1);
+assert.ok(epictetus[0].source.indexOf("対話篇") !== -1);
+
 const citations = parseWikiquotePage(
   "宮沢賢治",
   [

@@ -8,13 +8,13 @@
     />
     <meta
       name="description"
-      content="日本時間の日付で、今日の名言と慣用表現を一つ出す。"
+      content="日本時間の日付で、今日の名言・格言と慣用表現を一つ出す。"
     />
     <meta name="theme-color" content="#f3eee4" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="今日の名言" />
-    <title>今日の名言・格言</title>
+    <title>今日のことば</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -24,13 +24,13 @@
     <div class="page">
       <header class="mast">
         <time id="date"></time>
-        <h1>今日の名言・格言</h1>
+        <h1>今日のことば</h1>
         <div class="kind-pick" role="group" aria-label="表示する種類">
-          <button type="button" data-kind="quote" aria-pressed="true">名言</button>
+          <button type="button" data-kind="all" aria-pressed="true">すべて</button>
+          <button type="button" data-kind="quote" aria-pressed="false">名言・格言</button>
           <button type="button" data-kind="expression" aria-pressed="false">
             慣用表現
           </button>
-          <button type="button" data-kind="all" aria-pressed="false">すべて</button>
         </div>
       </header>
       <main class="quote" aria-live="polite">
