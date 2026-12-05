@@ -209,6 +209,356 @@ var KANYOUKU = [
     text: "白羽の矢が立つ",
     reading: "しらはのやがたつ",
     meaning: "多くの中から、特にその人が選ばれる。"
+  },
+  {
+    id: "kanyou-ashi-hipparu",
+    kind: "kanyouku",
+    text: "足を引っ張る",
+    reading: "あしをひっぱる",
+    meaning: "邪魔をして、物事の進行を妨げる。"
+  },
+  {
+    id: "kanyou-atama-ni-kuru",
+    kind: "kanyouku",
+    text: "頭に来る",
+    reading: "あたまにくる",
+    meaning: "腹が立って、怒りを感じる。"
+  },
+  {
+    id: "kanyou-atama-sageru",
+    kind: "kanyouku",
+    text: "頭を下げる",
+    reading: "あたまをさげる",
+    meaning: "謝る。また、人に頼む。"
+  },
+  {
+    id: "kanyou-abura-noru",
+    kind: "kanyouku",
+    text: "油が乗る",
+    reading: "あぶらがのる",
+    meaning: "調子が出て、仕事に勢いがつく。"
+  },
+  {
+    id: "kanyou-iki-au",
+    kind: "kanyouku",
+    text: "息が合う",
+    reading: "いきがあう",
+    meaning: "呼吸や考えが、ぴったり合う。"
+  },
+  {
+    id: "kanyou-iki-nomu",
+    kind: "kanyouku",
+    text: "息をのむ",
+    reading: "いきをのむ",
+    meaning: "驚いて、はっと息を止める。"
+  },
+  {
+    id: "kanyou-itashi-kayushi",
+    kind: "kanyouku",
+    text: "痛し痒し",
+    reading: "いたしかゆし",
+    meaning: "どの道を選んでも、具合の悪い点がある。"
+  },
+  {
+    id: "kanyou-ude-naru",
+    kind: "kanyouku",
+    text: "腕が鳴る",
+    reading: "うでがなる",
+    meaning: "実力を発揮したくて、うずうずする。"
+  },
+  {
+    id: "kanyou-eri-tadasu",
+    kind: "kanyouku",
+    text: "襟を正す",
+    reading: "えりをただす",
+    meaning: "気持ちを引き締め、態度を改める。"
+  },
+  {
+    id: "kanyou-ohire",
+    kind: "kanyouku",
+    text: "尾鰭がつく",
+    reading: "おひれがつく",
+    meaning: "話が伝わるうちに、大げさな付け足しがされる。"
+  },
+  {
+    id: "kanyou-kao-hiroi",
+    kind: "kanyouku",
+    text: "顔が広い",
+    reading: "かおがひろい",
+    meaning: "知り合いが多く、いろいろな方面に顔がきく。"
+  },
+  {
+    id: "kanyou-kao-tsubusu",
+    kind: "kanyouku",
+    text: "顔を潰す",
+    reading: "かおをつぶす",
+    meaning: "その人の面目を、失わせる。"
+  },
+  {
+    id: "kanyou-kata-ni",
+    kind: "kanyouku",
+    text: "肩の荷が下りる",
+    reading: "かたのにがおりる",
+    meaning: "責任や負担がなくなって、楽になる。"
+  },
+  {
+    id: "kanyou-kata-motsu",
+    kind: "kanyouku",
+    text: "肩を持つ",
+    reading: "かたをもつ",
+    meaning: "一方の味方をして、肩入れする。"
+  },
+  {
+    id: "kanyou-kuchi-karui",
+    kind: "kanyouku",
+    text: "口が軽い",
+    reading: "くちがかるい",
+    meaning: "秘密を、すぐに人へ話してしまう。"
+  },
+  {
+    id: "kanyou-kuchi-soroeru",
+    kind: "kanyouku",
+    text: "口を揃える",
+    reading: "くちをそろえる",
+    meaning: "みんなが、同じことを言う。"
+  },
+  {
+    id: "kanyou-kubi-nagaku",
+    kind: "kanyouku",
+    text: "首を長くする",
+    reading: "くびをながくする",
+    meaning: "待ち遠しく、じりじりと待つ。"
+  },
+  {
+    id: "kanyou-kubi-hineru",
+    kind: "kanyouku",
+    text: "首を捻る",
+    reading: "くびをひねる",
+    meaning: "納得できず、疑問に思って考える。"
+  },
+  {
+    id: "kanyou-ki-momu",
+    kind: "kanyouku",
+    text: "気を揉む",
+    reading: "きをもむ",
+    meaning: "先のことが心配で、やきもきする。"
+  },
+  {
+    id: "kanyou-koshi-hikui",
+    kind: "kanyouku",
+    text: "腰が低い",
+    reading: "こしがひくい",
+    meaning: "態度がへりくだって、丁寧である。"
+  },
+  {
+    id: "kanyou-zu-ni-noru",
+    kind: "kanyouku",
+    text: "図に乗る",
+    reading: "ずにのる",
+    meaning: "調子に乗って、つけあがる。"
+  },
+  {
+    id: "kanyou-sumi",
+    kind: "kanyouku",
+    text: "隅に置けない",
+    reading: "すみにおけない",
+    meaning: "見かけによらず、侮れない力がある。"
+  },
+  {
+    id: "kanyou-senaka",
+    kind: "kanyouku",
+    text: "背中を押す",
+    reading: "せなかをおす",
+    meaning: "迷っている人を、行動するよう促す。"
+  },
+  {
+    id: "kanyou-te-kiru",
+    kind: "kanyouku",
+    text: "手を切る",
+    reading: "てをきる",
+    meaning: "それまでの関係を、絶つ。"
+  },
+  {
+    id: "kanyou-tengu",
+    kind: "kanyouku",
+    text: "天狗になる",
+    reading: "てんぐになる",
+    meaning: "得意になって、自分を偉いと思い込む。"
+  },
+  {
+    id: "kanyou-toukaku",
+    kind: "kanyouku",
+    text: "頭角を現す",
+    reading: "とうかくをあらわす",
+    meaning: "才能が、人より抜きん出て認められる。"
+  },
+  {
+    id: "kanyou-ni-no-ashi",
+    kind: "kanyouku",
+    text: "二の足を踏む",
+    reading: "にのあしをふむ",
+    meaning: "ためらって、なかなか踏み出せない。"
+  },
+  {
+    id: "kanyou-ne-ni-motsu",
+    kind: "kanyouku",
+    text: "根に持つ",
+    reading: "ねにもつ",
+    meaning: "恨みを忘れず、心の中に残しておく。"
+  },
+  {
+    id: "kanyou-ne-mo-ha",
+    kind: "kanyouku",
+    text: "根も葉もない",
+    reading: "ねもはもない",
+    meaning: "話に、根拠がまったくない。"
+  },
+  {
+    id: "kanyou-ha-ga-tatanai",
+    kind: "kanyouku",
+    text: "歯が立たない",
+    reading: "はがたたない",
+    meaning: "相手が強すぎて、対抗できない。"
+  },
+  {
+    id: "kanyou-hana-takai",
+    kind: "kanyouku",
+    text: "鼻が高い",
+    reading: "はながたかい",
+    meaning: "自慢に思って、得意である。"
+  },
+  {
+    id: "kanyou-hara-kukuru",
+    kind: "kanyouku",
+    text: "腹を括る",
+    reading: "はらをくくる",
+    meaning: "覚悟を決めて、事に当たる。"
+  },
+  {
+    id: "kanyou-hi-ni-abura",
+    kind: "kanyouku",
+    text: "火に油を注ぐ",
+    reading: "ひにあぶらをそそぐ",
+    meaning: "勢いのあるものを、さらに激しくする。"
+  },
+  {
+    id: "kanyou-mimi-itai",
+    kind: "kanyouku",
+    text: "耳が痛い",
+    reading: "みみがいたい",
+    meaning: "自分の欠点を指摘され、聞くのがつらい。"
+  },
+  {
+    id: "kanyou-me-tsuburu",
+    kind: "kanyouku",
+    text: "目をつぶる",
+    reading: "めをつぶる",
+    meaning: "欠点を知りながら、見過ごして許す。"
+  },
+  {
+    id: "kanyou-moto-mo-ko",
+    kind: "kanyouku",
+    text: "元も子もない",
+    reading: "もともこもない",
+    meaning: "大切なものを失い、何も残らない。"
+  },
+  {
+    id: "kanyou-yakimochi",
+    kind: "kanyouku",
+    text: "焼餅を焼く",
+    reading: "やきもちをやく",
+    meaning: "他人の愛情や幸運を、ねたむ。"
+  },
+  {
+    id: "kanyou-ya-mo-tate",
+    kind: "kanyouku",
+    text: "矢も盾もたまらず",
+    reading: "やもたてもたまらず",
+    meaning: "じっとしていられず、いても立ってもいられない。"
+  },
+  {
+    id: "kanyou-yumizu",
+    kind: "kanyouku",
+    text: "湯水のように使う",
+    reading: "ゆみずのようにつかう",
+    meaning: "金や物を、惜しまずにどんどん使う。"
+  },
+  {
+    id: "kanyou-ichimoku",
+    kind: "kanyouku",
+    text: "一目置く",
+    reading: "いちもくおく",
+    meaning: "相手を、自分より優れていると認める。"
+  },
+  {
+    id: "kanyou-nemimi",
+    kind: "kanyouku",
+    text: "寝耳に水",
+    reading: "ねみみにみず",
+    meaning: "思いがけない知らせに、驚く。"
+  },
+  {
+    id: "kanyou-nodo",
+    kind: "kanyouku",
+    text: "喉から手が出る",
+    reading: "のどからてがでる",
+    meaning: "手に入れたい気持ちが、非常に強い。"
+  },
+  {
+    id: "kanyou-saji",
+    kind: "kanyouku",
+    text: "匙を投げる",
+    reading: "さじをなげる",
+    meaning: "見込みがないと見て、見放す。"
+  },
+  {
+    id: "kanyou-shikii",
+    kind: "kanyouku",
+    text: "敷居が高い",
+    reading: "しきいがたかい",
+    meaning: "不義理があって、その人を訪ねにくい。"
+  },
+  {
+    id: "kanyou-te-nuku",
+    kind: "kanyouku",
+    text: "手を抜く",
+    reading: "てをぬく",
+    meaning: "手間を省いて、いいかげんに済ます。"
+  },
+  {
+    id: "kanyou-kugi",
+    kind: "kanyouku",
+    text: "釘を刺す",
+    reading: "くぎをさす",
+    meaning: "忘れたり破ったりしないよう、念を押す。"
+  },
+  {
+    id: "kanyou-mi-kara",
+    kind: "kanyouku",
+    text: "身から出た錆",
+    reading: "みからでたさび",
+    meaning: "自分の行いの報いとして、災いを受ける。"
+  },
+  {
+    id: "kanyou-mizu-sasu",
+    kind: "kanyouku",
+    text: "水を差す",
+    reading: "みずをさす",
+    meaning: "うまくいっていることに、邪魔を入れる。"
+  },
+  {
+    id: "kanyou-yakeishi",
+    kind: "kanyouku",
+    text: "焼け石に水",
+    reading: "やけいしにみず",
+    meaning: "少しの助けでは、ほとんど効果がない。"
+  },
+  {
+    id: "kanyou-aizuchi",
+    kind: "kanyouku",
+    text: "相槌を打つ",
+    reading: "あいづちをうつ",
+    meaning: "相手の話に、調子を合わせて応答する。"
   }
 ];
 
