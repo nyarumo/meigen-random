@@ -10,7 +10,8 @@ const {
   parseWikiquotePage,
   poolForSource,
   readStoredSource,
-  writeStoredSource
+  writeStoredSource,
+  isRealQuote
 } = require("../js/net.js");
 
 const soseki = [
@@ -129,8 +130,51 @@ const ryoma = parseWikiquotePage(
 assert.strictEqual(ryoma.length, 1);
 assert.strictEqual(ryoma[0].text, "日本を今一度せんたくいたし申候");
 
+assert.strictEqual(isRealQuote("我輩は猫である。名前はまだない。"), true);
+assert.strictEqual(isRealQuote("古池や蛙飛込む水の音"), true);
+assert.strictEqual(isRealQuote("和を以て貴しとなす"), true);
+assert.strictEqual(isRealQuote("日本を今一度せんたくいたし申候"), true);
+assert.strictEqual(
+  isRealQuote("「教育とは、人が世界を変えるために使える、もっとも強力な武器である」"),
+  true
+);
+assert.strictEqual(
+  isRealQuote("三巻本系第二類本:勧修寺家旧蔵本、中邨秋香旧蔵本、伊達家旧蔵本、古梓堂文庫蔵本"),
+  false
+);
+assert.strictEqual(isRealQuote("三巻本-114段"), false);
+assert.strictEqual(isRealQuote("角川文庫版による。"), false);
+assert.strictEqual(isRealQuote("『草枕』"), false);
+assert.strictEqual(isRealQuote("1944年11月29日、下院での演説。"), false);
+assert.strictEqual(
+  isRealQuote("言った人: マイルヴァ・マリッチ、アルベルト・アインシュタインとの旅行中"),
+  false
+);
+
+const manuscript = [
+  "*三巻本系第二類本:勧修寺家旧蔵本、中邨秋香旧蔵本、伊達家旧蔵本、古梓堂文庫蔵本",
+  "*:春はあけぼの やうやうしろくなりゆく",
+  "*春はあけぼの。やうやう白くなりゆく山ぎは少し明りて、紫だちたる雲の細くたなびきたる。",
+  "*:『枕草子』",
+  "*『枕草子』",
+  "*出典: 伝本目録 ISBN 978-4-00-000000-0"
+].join("\n");
+const sei = parseWikiquotePage("清少納言", manuscript);
+assert.strictEqual(sei.length, 1, "skips manuscript lines and keeps the next quote");
+assert.ok(sei[0].text.indexOf("春はあけぼの") === 0);
+assert.ok(
+  sei.every(function (q) {
+    return q.text.indexOf("旧蔵") === -1 && q.text.indexOf("ISBN") === -1;
+  })
+);
+
 assert.strictEqual(poolForSource("stock", QUOTES, parsed).length, QUOTES.length);
 assert.strictEqual(poolForSource("net", QUOTES, parsed).length, parsed.length);
+assert.strictEqual(
+  poolForSource("net", QUOTES, []).length,
+  QUOTES.length,
+  "empty net falls back to stock"
+);
 assert.strictEqual(
   poolForSource("both", QUOTES, parsed).length,
   QUOTES.length + parsed.length

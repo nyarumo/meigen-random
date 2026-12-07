@@ -116,7 +116,7 @@
   }
 
   function viewPool() {
-    return poolForKind(
+    var items = poolForKind(
       kind,
       mode,
       {
@@ -134,6 +134,9 @@
         kanyouku: netWords.kanyouku
       }
     );
+    if (items.length || mode === "stock") return items;
+    if (kind !== "quote" && kind !== "all") return items;
+    return poolForSource("net", QUOTES, netQuotes);
   }
 
   function remember(iso, item) {
