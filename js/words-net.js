@@ -339,6 +339,11 @@ function expressionsFor(source, stock, net) {
   return out;
 }
 
+function songsFor(source, stock) {
+  if (source === "net") return [];
+  return (stock.song || []).slice();
+}
+
 function poolForKind(kind, source, stockLists, netLists) {
   var stock = stockLists || {};
   var net = netLists || {};
@@ -347,7 +352,9 @@ function poolForKind(kind, source, stockLists, netLists) {
     return selectSide(source, stock[kind], net[kind]);
   }
   if (kind === "expression") return expressionsFor(source, stock, net);
-  if (kind === "all") return quotes.concat(expressionsFor(source, stock, net));
+  // 歌にネット語彙はない。種類が歌のときは、出し方にかかわらずストックを出す。
+  if (kind === "song") return (stock.song || []).slice();
+  if (kind === "all") return quotes.concat(expressionsFor(source, stock, net), songsFor(source, stock));
   return quotes;
 }
 

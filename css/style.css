@@ -133,7 +133,9 @@ body {
 .quote-text.is-status::before,
 .quote-text.is-status::after,
 .quote-text.is-word::before,
-.quote-text.is-word::after {
+.quote-text.is-word::after,
+.quote-text.is-song::before,
+.quote-text.is-song::after {
   content: none;
 }
 
@@ -149,6 +151,29 @@ body {
   line-height: 1.75;
 }
 
+.quote-text.is-song {
+  white-space: pre-line;
+  font-size: clamp(1.12rem, 2.3vw, 1.5rem);
+  line-height: 2.05;
+  letter-spacing: 0.06em;
+}
+
+.quote-text.is-song.is-long {
+  font-size: clamp(0.98rem, 1.9vw, 1.18rem);
+  line-height: 1.85;
+  letter-spacing: 0.03em;
+}
+
+.quote[data-kind="kanshi"] .quote-text.is-song {
+  letter-spacing: 0.16em;
+  line-height: 2.2;
+}
+
+.quote[data-kind="haiku"] .quote-text.is-song,
+.quote[data-kind="waka"] .quote-text.is-song {
+  letter-spacing: 0.08em;
+}
+
 .kind-label {
   margin: 0 0 0.85rem;
   color: var(--muted);
@@ -161,6 +186,21 @@ body {
   color: var(--muted);
   font-size: 0.95rem;
   letter-spacing: 0.12em;
+}
+
+.reading.is-yomi {
+  white-space: pre-line;
+  margin-top: 1.35rem;
+  letter-spacing: 0.04em;
+  line-height: 1.95;
+}
+
+.reading.is-yomi::before {
+  content: "書き下し";
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
 }
 
 .meaning {
