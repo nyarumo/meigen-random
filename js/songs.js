@@ -1,5 +1,7 @@
-// 歌。詩・和歌・俳句・漢詩。作者は没後長く、本文はパブリックドメインのもの。
-// kind は shi / waka / haiku / kanshi。漢詩は text が原文、yomikudashi が書き下し。
+// 歌。詩・和歌・俳句・漢詩・世界の詩。作者は没後長く、本文はパブリックドメインのもの。
+// kind は shi / waka / haiku / kanshi / sekai。
+// 漢詩は text が原文、yomikudashi が書き下し。
+// 世界の詩は text が原文、translation が訳（このファイルのための訳）、lang が表示用の言語。
 // ネット側の語彙はないので、出し方はストック固定（app.js が source を stock として覚える）。
 var SONGS = [
   {
@@ -391,6 +393,123 @@ var SONGS = [
     yomikudashi: "廬を結んで人境に在り\n而も車馬の喧しき無し\n君に問う何ぞ能く爾ると\n心遠ければ地自ずから偏なり\n菊を採る東籬の下\n悠然として南山を見る\n山気日夕に佳し\n飛鳥相与に還る\nこの中に真意有り\n辨ぜんと欲して已に言を忘る",
     speaker: "陶淵明",
     source: "『飲酒』其五（『陶淵明集』）"
+  },
+  {
+    id: "song-sekai-verlaine-automne",
+    kind: "sekai",
+    lang: "フランス語",
+    text: "Les sanglots longs\nDes violons\nDe l’automne\nBlessent mon cœur\nD’une langueur\nMonotone.\n\nTout suffocant\nEt blême, quand\nSonne l’heure,\nJe me souviens\nDes jours anciens\nEt je pleure ;\n\nEt je m’en vais\nAu vent mauvais\nQui m’emporte\nDeçà, delà,\nPareil à la\nFeuille morte.",
+    translation: "長いすすり泣き、\n秋のヴァイオリンのそれが、\n単調な物憂さで\n私の心を傷つける。\n\n息が詰まり、青ざめて、\n時刻が鳴るとき、\n昔の日々を思い出し、\n私は泣く。\n\nそして私は行く。\n悪い風に運ばれて、\nこちらへ、あちらへ、\n枯れた葉と同じように。",
+    speaker: "ポール・ヴェルレーヌ",
+    source: "フランス『秋の歌』（Poèmes saturniens、1866年）"
+  },
+  {
+    id: "song-sekai-goethe-nachtlied",
+    kind: "sekai",
+    lang: "ドイツ語",
+    text: "Ueber allen Gipfeln\nIst Ruh’,\nIn allen Wipfeln\nSpürest du\nKaum einen Hauch;\nDie Vögelein schweigen im Walde.\nWarte nur, balde\nRuhest du auch.",
+    translation: "すべての峰のうえはしずかだ。\nどの梢にも、おまえは\nほとんどそよぎを感じない。\n小鳥は森で黙っている。\n待て。やがて、おまえも休む。",
+    speaker: "ヨハン・ヴォルフガング・フォン・ゲーテ",
+    source: "ドイツ『同じ歌』（Wandrers Nachtlied II、1780年。全集最終稿、1827年）"
+  },
+  {
+    id: "song-sekai-sorjuana-necios",
+    kind: "sekai",
+    lang: "スペイン語",
+    text: "Hombres necios que acusáis\na la mujer, sin razón,\nsin ver que sois la ocasión\nde lo mismo que culpáis;",
+    translation: "女を、理由もなく咎める\n愚かな男たちよ。\nあなたがたが、その咎めていることの\n原因であることに気づかずに。",
+    speaker: "ソル・フアナ・イネス・デ・ラ・クルス",
+    source: "メキシコ『愚かな男たちよ』（レッドンディーリャス冒頭、17世紀）"
+  },
+  {
+    id: "song-sekai-dias-exilio",
+    kind: "sekai",
+    lang: "ポルトガル語",
+    text: "Minha terra tem palmeiras,\nOnde canta o Sabiá;\nAs aves, que aqui gorgeião,\nNão gorgeião como lá.\n\n……\n\nNão permitta Deos que eu morra,\nSem que eu volte para lá;\nSem que eu desfructe os primores\nQue não encontro por cá;\nSem qu’inda aviste as palmeiras,\nOnde canta o Sabiá.",
+    translation: "私の土地には椰子がある。\nそこでサビアが歌う。\nここでさえずる鳥は、\nあそこのようにさえずらない。\n\n……\n\n神よ、私が死ぬことを許さないでください。\nあそこへ帰るまでは。\nここでは見いだせない美を味わうまでは。\nサビアの歌う椰子を、まだ見ないうちは。",
+    speaker: "ゴンサルヴェス・ディアス",
+    source: "ブラジル『亡命の歌』（Primeiros Cantos、1846年、冒頭と末節）"
+  },
+  {
+    id: "song-sekai-pushkin-loved",
+    kind: "sekai",
+    lang: "ロシア語",
+    text: "Я вас любил: любовь ещё, быть может,\nВ душе моей угасла не совсем;\nНо пусть она вас больше не тревожит;\nЯ не хочу печалить вас ничем.\nЯ вас любил безмолвно, безнадежно,\nТо робостью, то ревностью томим;\nЯ вас любил так искренно, так нежно,\nКак дай вам Бог любимой быть другим.",
+    translation: "私はあなたを愛していた。その愛は、おそらく、\n私の魂のなかで、まだすっかり消えてはいない。\nけれど、それがもうあなたを悩ませませんように。\n私は、なにものによってもあなたを悲しませたくない。\n私はあなたを、黙って、望みなく愛していた。\n気おくれに、また嫉妬に苦しめられながら。\nあれほど真心から、あれほどやさしく愛していた。\n神が、ほかの人に愛されることを、あなたに与えますように。",
+    speaker: "アレクサンドル・プーシキン",
+    source: "ロシア『私はあなたを愛していた』（1829年、『北方の花』1830年）"
+  },
+  {
+    id: "song-sekai-khayyam-caravan",
+    kind: "sekai",
+    lang: "ペルシア語",
+    text: "این قافلهٔ عمر عجب میگذرد\nدریاب دَمی که با طرب میگذرد\nساقی غم فردای حریفان چه خوری\nپیش آر پیاله را که شب میگذرد",
+    translation: "この人生の隊列は、ふしぎな速さで過ぎてゆく。\n歓びとともに過ぎる一瞬を、つかみとれ。\n酌人よ、仲間の明日の愁いを、なぜ飲むのか。\n盃を出せ。夜が過ぎてゆく。",
+    speaker: "オマル・ハイヤーム",
+    source: "ペルシア『この人生の隊列は』（『ルバイヤート』フォルーギー＝ガニー校訂、第66番）"
+  },
+  {
+    id: "song-sekai-leopardi-infinito",
+    kind: "sekai",
+    lang: "イタリア語",
+    text: "Sempre caro mi fu quest’ermo colle,\nE questa siepe, che da tanta parte\nDe l’ultimo orizzonte il guardo esclude.\nMa sedendo e mirando, interminato\nSpazio di là da quella, e sovrumani\nSilenzi, e profondissima quiete\nIo nel pensier mi fingo; ove per poco\nIl cor non si spaura. E come il vento\nOdo stormir tra queste piante, io quello\nInfinito silenzio a questa voce\nVo comparando: e mi sovvien l’eterno,\nE le morte stagioni, e la presente\nE viva, e ’l suon di lei. Così tra questa\nImmensità s’annega il pensier mio:\nE ’l naufragar m’è dolce in questo mare.",
+    translation: "この人里離れた丘は、いつも私に親しかった。\nそしてこの垣根は、最後の地平の\nあまりに多くの部分から、視線を遮る。\nしかし座って眺めていると、その向こうに\n果てしない空間を、人を超えた沈黙を、\nこのうえなく深い静けさを、\n私は思いのなかに描く。そのあまり心はほとんど怯える。\nそして風がこれらの木々のあいだで鳴るのを聞くと、\nその無限の沈黙を、この声と比べる。\nすると永遠が思い出され、死んだ季節が、\nそして今ここにある生きた季節と、その音が。\nこうして、この無限のなかに私の思いは溺れる。\nこの海で難破することは、私に甘い。",
+    speaker: "ジャコモ・レオパルディ",
+    source: "イタリア『無限』（『カンティ』1831年）"
+  },
+  {
+    id: "song-sekai-hwang-cheongsan",
+    kind: "sekai",
+    lang: "朝鮮語",
+    text: "청산리 벽계수야 수이 감을 자랑 마라\n일도 창해하면 돌아오기 어려우니\n명월이 만공산하니 쉬어 간들 어떠리",
+    translation: "青山の碧い渓の水よ、さっさと行くことを誇るな。\nひとたび蒼海に到れば、帰ってくるのは難しい。\n明月が空の山に満ちている。しばらく休んでゆくのも、どうだろう。",
+    speaker: "黄真伊",
+    source: "朝鮮『青山の碧い渓よ』（『青丘永言』1728年。表記は現代ハングル）"
+  },
+  {
+    id: "song-sekai-shakespeare-18",
+    kind: "sekai",
+    lang: "英語",
+    text: "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date:\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm’d,\nAnd every fair from fair sometime declines,\nBy chance, or nature’s changing course untrimm’d:\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou ow’st,\nNor shall death brag thou wander’st in his shade,\nWhen in eternal lines to time thou grow’st,\nSo long as men can breathe, or eyes can see,\nSo long lives this, and this gives life to thee.",
+    translation: "きみを夏の一日にくらべようか。\nきみはもっと美しく、もっとおだやかだ。\n荒い風は五月の蕾を揺らし、\n夏の借りている期間はあまりに短い。\n天の目は、あまりに熱く照ることがあり、\nその黄金の顔はしばしば曇る。\n美しいものはいつか美しさから落ちる、\n偶然によって、あるいは自然の移ろいによって。\nしかしきみの永遠の夏は褪せない。\nきみの持つその美しさを失わない。\n死も、きみがその影をさまようとは誇れない。\n永遠の行のなかで、きみは時とともに伸びるから。\n人が息をし、目が見るかぎり、\nこれは生き、これがきみに命を与える。",
+    speaker: "ウィリアム・シェイクスピア",
+    source: "イギリス『ソネット』第18番（1609年）"
+  },
+  {
+    id: "song-sekai-liqingzhao-rumeng",
+    kind: "sekai",
+    lang: "中国語・宋詞",
+    text: "昨夜雨疏風驟，\n濃睡不消殘酒。\n試問卷簾人，\n卻道海棠依舊。\n知否，知否，\n應是綠肥紅瘦。",
+    translation: "昨夜は雨がまばらに、風が急だった。\n深い眠りでも、残る酒は醒めない。\n簾を捲る人に問うてみると、\n海棠はもとのままだと言う。\n知っているか、知っているか。\n緑は肥え、紅は瘦せているはずだ。",
+    speaker: "李清照",
+    source: "中国・宋『如夢令』（『漱玉詞』）"
+  },
+  {
+    id: "song-sekai-sappho-moon",
+    kind: "sekai",
+    lang: "ギリシア語",
+    text: "δέδυκε μὲν ἀ σελάννα\nκαὶ Πληΐαδες· μέσαι δὲ\nνύκτες, παρὰ δ’ ἔρχετ’ ὤρα·\nἔγω δὲ μόνα κατεύδω.",
+    translation: "月は沈み、\nプレイアデスも沈んだ。夜は真ん中。\n時は過ぎてゆく。\n私はひとりで寝ている。",
+    speaker: "サッポー",
+    source: "古代ギリシア『月は沈んだ』（断片168B）"
+  },
+  {
+    id: "song-sekai-catullus-vivamus",
+    kind: "sekai",
+    lang: "ラテン語",
+    text: "Vivamus, mea Lesbia, atque amemus,\nrumoresque senum severiorum\nomnes unius aestimemus assis!\nsoles occidere et redire possunt:\nnobis cum semel occidit brevis lux,\nnox est perpetua una dormienda.\nda mi basia mille, deinde centum,\ndein mille altera, dein secunda centum,\ndeinde usque altera mille, deinde centum.\ndein, cum milia multa fecerimus,\nconturbabimus illa, ne sciamus,\naut ne quis malus invidere possit,\ncum tantum sciat esse basiorum.",
+    translation: "生きよう、私のレスビアよ、そして愛そう。\n厳しい老人たちの噂は、\nすべて一アスの値もないとしよう。\n太陽は沈み、また昇れる。\n私たちには、短い光がひとたび沈むと、\n眠らねばならない永遠の夜が、ひとつあるだけだ。\n千の口づけをくれ、それから百を。\nそれからもう千を、それから二度目の百を。\nそれからさらに千を、それから百を。\n幾千にもなったなら、それをかき乱そう。\n私たちが数を知らないように。\nまた、悪意のある者が妬めないように、\n口づけがそれほど多いと知っているときには。",
+    speaker: "カトゥッルス",
+    source: "ローマ『生きよう、レスビアよ』（『詩集』第5歌）"
+  },
+  {
+    id: "song-sekai-imru-muallaqa",
+    kind: "sekai",
+    lang: "アラビア語",
+    text: "قفا نبك من ذِكرى حبيب ومنزل\nبسِقطِ اللِّوى بينَ الدَّخول فحَوْملِ",
+    translation: "立ち止まり、愛する人と、かの家の記憶のために泣こう。\nスィクト・アル＝リワー、ダフールとハウマルのあいだで。",
+    speaker: "イムルウ・ル＝カイス",
+    source: "アラビア『立ち止まり、泣こう』（『ムアッラカ』冒頭）"
   }
 ];
 

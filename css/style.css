@@ -169,6 +169,11 @@ body {
   line-height: 2.2;
 }
 
+.quote[data-kind="sekai"] .quote-text.is-song,
+.quote[data-kind="sekai"] .quote-text.is-song.is-long {
+  letter-spacing: 0;
+}
+
 .quote[data-kind="haiku"] .quote-text.is-song,
 .quote[data-kind="waka"] .quote-text.is-song {
   letter-spacing: 0.08em;
@@ -197,6 +202,21 @@ body {
 
 .reading.is-yomi::before {
   content: "書き下し";
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+.reading.is-translation {
+  white-space: pre-line;
+  margin-top: 1.35rem;
+  letter-spacing: 0.04em;
+  line-height: 1.95;
+}
+
+.reading.is-translation::before {
+  content: "訳";
   display: block;
   margin-bottom: 0.35rem;
   font-size: 0.72rem;
