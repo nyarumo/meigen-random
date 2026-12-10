@@ -21,7 +21,7 @@
   var wordPromises = { yojijukugo: null, koji: null, kotowaza: null, kanyouku: null };
   var ticket = 0;
   var WORD_KINDS = ["yojijukugo", "koji", "kotowaza", "kanyouku"];
-  var SONG_KINDS = ["shi", "waka", "haiku", "kanshi"];
+  var SONG_KINDS = ["shi", "waka", "haiku", "kanshi", "sekai"];
 
   var HEADINGS = {
     quote: "今日の名言・格言",
@@ -44,7 +44,8 @@
     shi: "詩",
     waka: "和歌",
     haiku: "俳句",
-    kanshi: "漢詩"
+    kanshi: "漢詩",
+    sekai: "世界の詩"
   };
 
   function setPressed(buttons, attr, value) {
@@ -78,7 +79,9 @@
     textEl.classList.remove("is-word");
     textEl.classList.remove("is-song");
     textEl.classList.remove("is-long");
+    textEl.setAttribute("dir", "ltr");
     readingEl.classList.remove("is-yomi");
+    readingEl.classList.remove("is-translation");
     textEl.textContent = message;
     labelEl.hidden = true;
     labelEl.textContent = "";
@@ -109,10 +112,15 @@
     dateEl.dateTime = iso;
     dateEl.textContent = formatJstDateJa(iso);
     labelEl.hidden = false;
-    labelEl.textContent = LABELS[itemKind] || "";
+    labelEl.textContent =
+      itemKind === "sekai" && item.lang
+        ? "世界の詩・" + item.lang
+        : LABELS[itemKind] || "";
     textEl.textContent = item.text;
+    textEl.setAttribute("dir", itemKind === "sekai" ? "auto" : "ltr");
     if (isWord) {
       readingEl.classList.remove("is-yomi");
+      readingEl.classList.remove("is-translation");
       readingEl.hidden = false;
       readingEl.textContent = item.reading || "";
       meaningEl.hidden = !item.meaning;
@@ -120,15 +128,18 @@
       speakerEl.textContent = "";
       sourceEl.textContent = wordSourceLine(item);
     } else if (isSong) {
+      var gloss = item.yomikudashi || item.translation || "";
       readingEl.classList.toggle("is-yomi", !!item.yomikudashi);
-      readingEl.hidden = !item.yomikudashi;
-      readingEl.textContent = item.yomikudashi || "";
+      readingEl.classList.toggle("is-translation", !item.yomikudashi && !!item.translation);
+      readingEl.hidden = !gloss;
+      readingEl.textContent = gloss;
       meaningEl.hidden = true;
       meaningEl.textContent = "";
       speakerEl.textContent = item.speaker || "";
       sourceEl.textContent = item.source || "";
     } else {
       readingEl.classList.remove("is-yomi");
+      readingEl.classList.remove("is-translation");
       readingEl.hidden = true;
       readingEl.textContent = "";
       meaningEl.hidden = true;

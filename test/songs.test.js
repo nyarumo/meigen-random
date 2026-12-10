@@ -15,7 +15,7 @@ const {
 } = require("../js/today.js");
 const { poolForKind } = require("../js/words-net.js");
 
-const KINDS = ["shi", "waka", "haiku", "kanshi"];
+const KINDS = ["shi", "waka", "haiku", "kanshi", "sekai"];
 const root = path.join(__dirname, "..");
 
 function memoryStorage() {
@@ -36,7 +36,7 @@ function xWeightedOk(s) {
   return n <= 280;
 }
 
-const counts = { shi: 0, waka: 0, haiku: 0, kanshi: 0 };
+const counts = { shi: 0, waka: 0, haiku: 0, kanshi: 0, sekai: 0 };
 const ids = {};
 const texts = {};
 SONGS.forEach(function (item) {
@@ -54,9 +54,16 @@ SONGS.forEach(function (item) {
     assert.ok(item.yomikudashi && item.yomikudashi.length >= 8, "yomikudashi " + item.id);
     assert.ok(!/[ぁ-ん]/.test(item.text), "original has no kana " + item.id);
     assert.ok(/[ぁ-ん]/.test(item.yomikudashi), "yomikudashi is Japanese " + item.id);
+    assert.ok(!item.translation, "translation is for world poems " + item.id);
+  } else if (item.kind === "sekai") {
+    assert.ok(item.lang, "lang " + item.id);
+    assert.ok(item.translation && item.translation.length >= 8, "translation " + item.id);
+    assert.ok(/[ぁ-ん]/.test(item.translation), "translation is Japanese " + item.id);
+    assert.ok(!item.yomikudashi, "sekai uses translation " + item.id);
   } else {
     assert.ok(/[ぁ-んァ-ン]/.test(item.text), "japanese text " + item.id);
     assert.ok(!item.yomikudashi, "yomikudashi only on kanshi " + item.id);
+    assert.ok(!item.translation, "translation only on sekai " + item.id);
   }
 });
 
@@ -150,6 +157,23 @@ assert.ok(longPost.indexOf("雨ニモマケズ") === 0);
 assert.ok(xWeightedOk(longPost));
 assert.ok(longPost.indexOf("宮沢賢治") !== -1);
 
+const world = SONGS.filter(function (item) {
+  return item.id === "song-sekai-goethe-nachtlied";
+})[0];
+const worldPost = composeXPost(world);
+assert.ok(worldPost.indexOf("Ueber allen Gipfeln") !== -1);
+assert.ok(worldPost.indexOf("ゲーテ") !== -1);
+assert.ok(worldPost.indexOf("「") === -1);
+assert.ok(xWeightedOk(worldPost));
+SONGS.filter(function (item) {
+  return item.kind === "sekai";
+}).forEach(function (item) {
+  var post = composeXPost(item);
+  assert.ok(xWeightedOk(post), "x length " + item.id);
+  assert.ok(post.indexOf(item.speaker) !== -1, "x speaker " + item.id);
+  assert.ok(post.indexOf(item.text.slice(0, 12)) !== -1, "x opening " + item.id);
+});
+
 const storage = memoryStorage();
 writeKindPick("2026-12-10", "song", haiku.id, storage, "stock");
 assert.strictEqual(kindPickOverride("song", "stock", storage).id, haiku.id);
@@ -171,7 +195,9 @@ assert.ok(app.indexOf("別の名言") !== -1);
 assert.ok(app.indexOf("別の慣用表現") !== -1);
 assert.ok(app.indexOf("今日の名言・格言") !== -1);
 assert.ok(app.indexOf("今日の慣用表現") !== -1);
-assert.ok(sw.indexOf("meigen-shell-v6") !== -1);
+assert.ok(app.indexOf("世界の詩") !== -1);
+assert.ok(app.indexOf("is-translation") !== -1);
+assert.ok(sw.indexOf("meigen-shell-v7") !== -1);
 assert.ok(sw.indexOf("./js/songs.js") !== -1);
 
 console.log(
@@ -183,5 +209,7 @@ console.log(
     counts.haiku +
     " haiku, " +
     counts.kanshi +
-    " kanshi"
+    " kanshi, " +
+    counts.sekai +
+    " sekai"
 );
