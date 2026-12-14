@@ -1,0 +1,81 @@
+# 歌カテゴリの月次ローテーション。
+# 初回スケジュール: 2027-01-01 01:00 JST
+# cron は毎日 16:00 UTC（= 翌 01:00 JST）。スクリプトが JST の1日でない場合は何もしない。
+name: Rotate songs
+
+on:
+  schedule:
+    # 01:00 JST = 16:00 UTC（前日）。JST 日付が1日のときだけ書き込む。
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      year_month:
+        description: "対象月（JST の YYYY-MM）。空なら現在の JST 月"
+        required: false
+        type: string
+      force:
+        description: "初回月（2027-01）より前でも実行する"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rotate-songs
+  cancel-in-progress: false
+
+jobs:
+  rotate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Rotate songs
+        id: rotate
+        env:
+          YEAR_MONTH: ${{ inputs.year_month }}
+          FORCE: ${{ inputs.force }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          ARGS=()
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--require-jst-first)
+          fi
+          if [ -n "${YEAR_MONTH:-}" ]; then
+            ARGS+=(--month "$YEAR_MONTH")
+          fi
+          if [ "${FORCE:-false}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          node scripts/rotate-songs.js "${ARGS[@]}"
+
+      - name: Run song tests
+        run: |
+          node test/songs.test.js
+          node test/rotate-songs.test.js
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- js/songs.js sw.js; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/songs.js sw.js
+          git commit -m "chore: rotate songs for $(node -e "const {currentJstYearMonth}=require('./scripts/rotate-songs.js'); const ym=process.env.YEAR_MONTH||currentJstYearMonth(); process.stdout.write(ym)" )"
+          git push
+        env:
+          YEAR_MONTH: ${{ inputs.year_month }}
