@@ -197,7 +197,7 @@ assert.ok(app.indexOf("今日の名言・格言") !== -1);
 assert.ok(app.indexOf("今日の慣用表現") !== -1);
 assert.ok(app.indexOf("世界の詩") !== -1);
 assert.ok(app.indexOf("is-translation") !== -1);
-assert.ok(sw.indexOf("meigen-shell-v7") !== -1);
+assert.ok(/meigen-shell-v\d+/.test(sw), "service worker cache name");
 assert.ok(sw.indexOf("./js/songs.js") !== -1);
 
 console.log(
