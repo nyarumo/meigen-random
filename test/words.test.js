@@ -447,7 +447,10 @@ const nextDay = quoteForToday(
 );
 assert.notStrictEqual(nextDay.id, KOJISEIGO[0].id);
 
-const wordPost = composeXPost(KOJISEIGO[KOJISEIGO.length - 1]);
+const mujunStock = KOJISEIGO.filter(function (item) {
+  return item.id === "koji-mujun";
+})[0];
+const wordPost = composeXPost(mujunStock);
 assert.ok(wordPost.indexOf("矛盾") !== -1);
 assert.ok(wordPost.indexOf("むじゅん") !== -1);
 assert.ok(wordPost.indexOf("つじつま") !== -1);
