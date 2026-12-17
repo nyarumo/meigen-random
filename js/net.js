@@ -1,5 +1,5 @@
 var SOURCE_KEY = "meigen-source-v1";
-var NET_CACHE_KEY = "meigen-net-cache-v4";
+var NET_CACHE_KEY = "meigen-net-cache-v5";
 var NET_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
 var NET_API =
   "https://ja.wikiquote.org/w/api.php?action=query&prop=revisions&rvslots=main&rvprop=content&format=json&origin=*&redirects=1";
@@ -121,6 +121,213 @@ function isUsableNetQuote(text) {
   return true;
 }
 
+function kanaCount(text) {
+  var m = String(text).match(/[\u3040-\u30ff]/g);
+  return m ? m.length : 0;
+}
+
+function stripTrailingCitation(text) {
+  var s = String(text || "").trim();
+  var prev;
+  var n;
+  for (n = 0; n < 4; n++) {
+    prev = s;
+    s = s.replace(/\s*[（(][^（）()]{1,80}[）)]\s*$/, "").trim();
+    s = s.replace(/\s*[-‐–—―]+\s*[^。！？!?．]{1,36}\s*$/, "").trim();
+    s = s.replace(/[、，]+\s*$/, "").trim();
+    if (s === prev) break;
+  }
+  return s;
+}
+
+function isMostlyLatinOrDigits(text) {
+  var compact = String(text).replace(/\s/g, "");
+  if (!compact) return true;
+  var latin = (compact.match(/[A-Za-z0-9]/g) || []).length;
+  if (cjkCount(text) < 4) return true;
+  if (latin >= 8 && latin / compact.length >= 0.45) return true;
+  return false;
+}
+
+function isBibliographicLine(text) {
+  var s = String(text || "").trim();
+  if (
+    /旧蔵|文庫|所収|出典|ISBN|写本|底本|校本|諸本|伝本|刊記|奥書|巻頭|頭注|巻本|本系|系本/.test(
+      s
+    )
+  ) {
+    return true;
+  }
+  if (/版による|文庫版/.test(s)) return true;
+  if (/による。?\s*$/.test(s) && s.length < 40) return true;
+  if (/[本版](系)?[:：]/.test(s)) return true;
+  var core = stripTrailingCitation(s);
+  if (/[0-9０-９]+段\s*$/.test(s) && core === s) return true;
+  if (/^.{0,18}段\s*$/.test(s) && kanaCount(s) < 3) return true;
+  if (/の冒頭/.test(s) && s.length < 40) return true;
+  if (/[0-9０-９]+\s*頁|p\.\s*\d+/i.test(s)) return true;
+  if (/刊/.test(s) && /[0-9０-９]{3,4}\s*年|月刊|刊行|初刊|復刊/.test(s) && s.length < 80) {
+    return true;
+  }
+  if (/^(初版|再版|改版|定本|流布本|古活字|刊本)/.test(s)) return true;
+  return false;
+}
+
+function isColonLabel(text) {
+  var match = /^([^。！？「『“\n]{1,30})[:：]/.exec(String(text || "").trim());
+  if (!match) return false;
+  var label = match[1].trim();
+  return !!label && label.length <= 24;
+}
+
+function isTitleOnly(text) {
+  var s = String(text || "").trim();
+  if (/^『[^』]{1,40}』[。．.]?\s*$/.test(s)) return true;
+  if (/^「[^」]{1,18}」[。．.]?\s*$/.test(s) && !/[、。！？]/.test(s)) return true;
+  if (/^[「『][^」』]{1,40}[」』]\s*[（(]?[12][0-9]{3}\s*年/.test(s)) return true;
+  if (/^[「『][^」』]{1,40}[」』]\s*[0-9０-９]{3,4}\s*年/.test(s)) return true;
+  return false;
+}
+
+function hasSentenceEnding(text) {
+  return /[。！？!?．]/.test(text);
+}
+
+function hasMeaningfulPredicate(text) {
+  var s = stripTrailingCitation(text)
+    .replace(/[」』”"。）)】\]]+$/g, "")
+    .trim();
+  if (
+    /(です|ます|でした|ました|である|だ|ない|ません|ぬ|ず|べし|べからず|なかれ|けり|かな|哉|なり|たり|候ふ?|候う|さうらふ|そうろう|たし|たい|まい|だろう|でしょう|であろう|のだ|のである|如し|ごとし|なさい|ください|給へ|給え|たまへ|たまえ|けむ|らむ|まじ|せる|させる|ている|てる|にて|なす|なる|するな|なりけり|ける|まし|ませ|なん|らん|べらん|はん|さよ)$/.test(
+      s
+    )
+  ) {
+    return true;
+  }
+  if (s.length >= 12 && kanaCount(s) >= 4 && /[よぞわね]$/.test(s)) return true;
+  if (
+    /[いきぎしじちぢにびひみりうえ]る$|[きぎしちひびみりえとどさざな]す$|[あかがさたなはまやらわ]む$|ん$/.test(
+      s
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isLinkOrCitation(text) {
+  var s = String(text || "");
+  if (/https?:\/\/|wikipedia|ISBN/i.test(s)) return true;
+  if (/^出典[:：]/.test(s)) return true;
+  if (
+    /による/.test(s) &&
+    /より/.test(s) &&
+    s.length < 90 &&
+    !hasSentenceEnding(stripTrailingCitation(s))
+  ) {
+    return true;
+  }
+  if (
+    /^[0-9０-９]{3,4}\s*年/.test(s) &&
+    /演説|インタビュー|声明|談話|記事|出版/.test(s) &&
+    s.length < 48
+  ) {
+    return true;
+  }
+  if (/[（(]\s*[12][0-9]{3}\s*年/.test(s) && s.length < 46 && !hasSentenceEnding(s)) {
+    return true;
+  }
+  if (
+    /第[0-9０-９一二三四五六七八九十]+章\s*$/.test(s) &&
+    s.length < 48 &&
+    !hasSentenceEnding(stripTrailingCitation(s))
+  ) {
+    return true;
+  }
+  var titles = s.match(/『[^』]+』/g) || [];
+  if (titles.length === 1 && !hasSentenceEnding(s)) {
+    var lead = s.replace(titles[0], "").replace(/[。．.\s]/g, "").trim();
+    if (lead && !hasMeaningfulPredicate(lead) && !/[、。！？]/.test(lead) && lead.length < 40) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isSectionHeading(text) {
+  var s = String(text || "").trim();
+  if (/^(その他|現代語訳|注|解説|概要|参考文献|外部リンク|関連|目次)$/.test(s)) return true;
+  if (/(ほど|について|に至る道|道のほど)$/.test(s) && !hasSentenceEnding(s)) return true;
+  return false;
+}
+
+function isMostlyEnumeration(text) {
+  var core = stripTrailingCitation(text);
+  if (hasSentenceEnding(core) || hasMeaningfulPredicate(core)) return false;
+  var commas = (core.match(/、/g) || []).length;
+  if (/[:：]/.test(text) && commas >= 2) return true;
+  if (commas >= 3 && kanaCount(core) < 8) return true;
+  if (commas >= 6) return true;
+  return false;
+}
+
+function isWrappedQuote(text) {
+  if (isTitleOnly(text)) return false;
+  var match = String(text).match(/[「『“"]([^」』”"]{12,})[」』”"]/);
+  if (!match) return false;
+  if (isBibliographicLine(match[1])) return false;
+  return true;
+}
+
+function endsUnfinished(text) {
+  var s = String(text || "").trim();
+  if (/[てで]\s*[、，]\s*$/.test(s)) return true;
+  if (/に\s*[、，]\s*$/.test(s) && !hasMeaningfulPredicate(s.replace(/[、，]+\s*$/, ""))) {
+    return true;
+  }
+  return false;
+}
+
+function isLiteraryLine(text) {
+  if (endsUnfinished(text)) return false;
+  var s = stripTrailingCitation(text);
+  if (s.length < 8 || s.length > 120) return false;
+  if (/[A-Za-z0-9]/.test(s)) return false;
+  if (/[:：]/.test(s)) return false;
+  if (cjkCount(s) / s.length < 0.78) return false;
+  if (isBibliographicLine(s) || isColonLabel(s)) return false;
+  if (/(ほど|について|に至る)$/.test(s)) return false;
+  if (/[^に]て$/.test(s) && s.length < 24) return false;
+  var kana = kanaCount(s);
+  if (kana === 0) {
+    if (s.length > 24) return false;
+    if (/[本版巻段蔵庫頁刊]/.test(s)) return false;
+    return true;
+  }
+  if (kana < 2) return false;
+  return true;
+}
+
+function isRealQuote(text) {
+  var s = String(text || "").replace(/\s+/g, " ").trim();
+  if (!s || s.length < 8 || s.length > 140) return false;
+  if (isMostlyLatinOrDigits(s)) return false;
+  if (isBibliographicLine(s)) return false;
+  if (isColonLabel(s)) return false;
+  if (isTitleOnly(s)) return false;
+  if (isLinkOrCitation(s)) return false;
+  if (isSectionHeading(s)) return false;
+  if (isMostlyEnumeration(s)) return false;
+  if (endsUnfinished(s)) return false;
+  var core = stripTrailingCitation(s);
+  if (!core || core.length < 6) return false;
+  if (isWrappedQuote(s)) return true;
+  if (hasSentenceEnding(core)) return true;
+  if (hasMeaningfulPredicate(core)) return true;
+  if (isLiteraryLine(core)) return true;
+  return false;
+}
+
 function formatNetSource(source) {
   if (!source) return "ウィキクォート";
   var book = source.match(/『[^』]+』/);
@@ -154,7 +361,7 @@ function finishQuote(speaker, text, source, quotes) {
     if (!note) note = "Wikisource" + wikiSrc.slice(1).join(" ");
   }
   body = body.replace(/[。．]\s*$/, "。").trim();
-  if (!isUsableNetQuote(body)) return;
+  if (!isRealQuote(body) || !isUsableNetQuote(body)) return;
   quotes.push({
     id: netQuoteId(speaker, body),
     text: body,
@@ -374,9 +581,11 @@ function writeNetCache(quotes, storage) {
 }
 
 function poolForSource(source, stock, netQuotes) {
-  if (source === "net") return netQuotes || [];
-  if (source === "both") return (stock || []).concat(netQuotes || []);
-  return stock || [];
+  var base = stock || [];
+  var net = netQuotes || [];
+  if (source === "net") return net.length ? net : base;
+  if (source === "both") return base.concat(net);
+  return base;
 }
 
 function loadNetQuotes(storage) {
@@ -395,6 +604,7 @@ if (typeof module !== "undefined" && module.exports) {
     NET_PAGES: NET_PAGES,
     stripWiki: stripWiki,
     isUsableNetQuote: isUsableNetQuote,
+    isRealQuote: isRealQuote,
     parseWikiquotePage: parseWikiquotePage,
     parseWikiquoteResponse: parseWikiquoteResponse,
     poolForSource: poolForSource,
