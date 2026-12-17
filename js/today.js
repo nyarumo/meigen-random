@@ -112,6 +112,7 @@ function writeKindPick(iso, kind, id, storage, source) {
     kind !== "kotowaza" &&
     kind !== "kanyouku" &&
     kind !== "expression" &&
+    kind !== "song" &&
     kind !== "all"
   ) {
     return;
@@ -193,6 +194,40 @@ function composeWordPost(item) {
   return pack(trimmed + "…", "");
 }
 
+function isSongPost(quote) {
+  var kind = quote && quote.kind;
+  return (
+    kind === "shi" ||
+    kind === "waka" ||
+    kind === "haiku" ||
+    kind === "kanshi" ||
+    kind === "sekai"
+  );
+}
+
+function composeSongPost(item) {
+  var text = String((item && item.text) || "").replace(/\r\n/g, "\n").trim();
+  var yomi = String((item && item.yomikudashi) || "").replace(/\r\n/g, "\n").trim();
+  var translation = String((item && item.translation) || "").replace(/\r\n/g, "\n").trim();
+  var gloss = yomi || (translation ? "訳\n" + translation : "");
+  var speaker = (item && item.speaker) || "";
+  var source = (item && item.source) || "";
+  var credit = speaker;
+  if (source) credit = credit ? credit + " " + source : source;
+  var suffix = credit ? "\n—— " + credit : "";
+  function pack(body) {
+    return body + suffix;
+  }
+  var withYomi = gloss ? text + "\n" + gloss : text;
+  if (xWeightedLength(pack(withYomi)) <= 280) return pack(withYomi);
+  if (xWeightedLength(pack(text)) <= 280) return pack(text);
+  var trimmed = text;
+  while (trimmed.length && xWeightedLength(pack(trimmed.replace(/\s+$/g, "") + "…")) > 280) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return pack(trimmed.replace(/\s+$/g, "") + "…");
+}
+
 function isExpressionPost(quote) {
   var kind = quote && quote.kind;
   return (
@@ -206,6 +241,9 @@ function isExpressionPost(quote) {
 }
 
 function composeXPost(quote) {
+  if (isSongPost(quote)) {
+    return composeSongPost(quote);
+  }
   if (isExpressionPost(quote)) {
     return composeWordPost(quote);
   }

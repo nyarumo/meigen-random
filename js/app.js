@@ -21,23 +21,31 @@
   var wordPromises = { yojijukugo: null, koji: null, kotowaza: null, kanyouku: null };
   var ticket = 0;
   var WORD_KINDS = ["yojijukugo", "koji", "kotowaza", "kanyouku"];
+  var SONG_KINDS = ["shi", "waka", "haiku", "kanshi", "sekai"];
 
   var HEADINGS = {
     quote: "今日の名言・格言",
     expression: "今日の慣用表現",
+    song: "今日の歌",
     all: "今日のことば"
   };
   var ANOTHER = {
     all: "別のもの",
     quote: "別の名言",
-    expression: "別の慣用表現"
+    expression: "別の慣用表現",
+    song: "別の歌"
   };
   var LABELS = {
     quote: "名言・格言",
     yojijukugo: "四字熟語",
     koji: "故事成語",
     kotowaza: "諺",
-    kanyouku: "慣用句"
+    kanyouku: "慣用句",
+    shi: "詩",
+    waka: "和歌",
+    haiku: "俳句",
+    kanshi: "漢詩",
+    sekai: "世界の詩"
   };
 
   function setPressed(buttons, attr, value) {
@@ -69,7 +77,11 @@
     quoteEl.setAttribute("data-kind", kind);
     textEl.classList.add("is-status");
     textEl.classList.remove("is-word");
+    textEl.classList.remove("is-song");
     textEl.classList.remove("is-long");
+    textEl.setAttribute("dir", "ltr");
+    readingEl.classList.remove("is-yomi");
+    readingEl.classList.remove("is-translation");
     textEl.textContent = message;
     labelEl.hidden = true;
     labelEl.textContent = "";
@@ -86,24 +98,48 @@
   function render(item, iso) {
     var itemKind = item.kind || "quote";
     var isWord = WORD_KINDS.indexOf(itemKind) !== -1;
+    var isSong = SONG_KINDS.indexOf(itemKind) !== -1;
+    var songLines = String(item.text || "").split("\n").length;
     current = item;
     quoteEl.setAttribute("data-kind", itemKind);
     textEl.classList.remove("is-status");
     textEl.classList.toggle("is-word", isWord);
-    textEl.classList.toggle("is-long", isWord && Array.from(item.text || "").length > 6);
+    textEl.classList.toggle("is-song", isSong);
+    textEl.classList.toggle(
+      "is-long",
+      (isWord && Array.from(item.text || "").length > 6) || (isSong && songLines > 8)
+    );
     dateEl.dateTime = iso;
     dateEl.textContent = formatJstDateJa(iso);
     labelEl.hidden = false;
-    labelEl.textContent = LABELS[itemKind] || "";
+    labelEl.textContent =
+      itemKind === "sekai" && item.lang
+        ? "世界の詩・" + item.lang
+        : LABELS[itemKind] || "";
     textEl.textContent = item.text;
+    textEl.setAttribute("dir", itemKind === "sekai" ? "auto" : "ltr");
     if (isWord) {
+      readingEl.classList.remove("is-yomi");
+      readingEl.classList.remove("is-translation");
       readingEl.hidden = false;
       readingEl.textContent = item.reading || "";
       meaningEl.hidden = !item.meaning;
       meaningEl.textContent = item.meaning || "";
       speakerEl.textContent = "";
       sourceEl.textContent = wordSourceLine(item);
+    } else if (isSong) {
+      var gloss = item.yomikudashi || item.translation || "";
+      readingEl.classList.toggle("is-yomi", !!item.yomikudashi);
+      readingEl.classList.toggle("is-translation", !item.yomikudashi && !!item.translation);
+      readingEl.hidden = !gloss;
+      readingEl.textContent = gloss;
+      meaningEl.hidden = true;
+      meaningEl.textContent = "";
+      speakerEl.textContent = item.speaker || "";
+      sourceEl.textContent = item.source || "";
     } else {
+      readingEl.classList.remove("is-yomi");
+      readingEl.classList.remove("is-translation");
       readingEl.hidden = true;
       readingEl.textContent = "";
       meaningEl.hidden = true;
@@ -124,7 +160,8 @@
         yojijukugo: YOJIJUKUGO,
         koji: KOJISEIGO,
         kotowaza: KOTOWAZA,
-        kanyouku: KANYOUKU
+        kanyouku: KANYOUKU,
+        song: typeof SONGS !== "undefined" ? SONGS : []
       },
       {
         quote: netQuotes,
@@ -139,17 +176,23 @@
     return poolForSource("net", QUOTES, netQuotes);
   }
 
+  function sourceForPick() {
+    return kind === "song" ? "stock" : mode;
+  }
+
   function remember(iso, item) {
+    var pickSource = sourceForPick();
     if (kind === "quote") {
-      writeStoredOverride(iso, item.id, null, mode);
+      writeStoredOverride(iso, item.id, null, pickSource);
       return;
     }
-    writeKindPick(iso, kind, item.id, null, mode);
+    writeKindPick(iso, kind, item.id, null, pickSource);
   }
 
   function storedOverride() {
+    var pickSource = sourceForPick();
     if (kind === "quote") return readStoredOverride();
-    return kindPickOverride(kind, mode);
+    return kindPickOverride(kind, pickSource);
   }
 
   function ensureQuoteNet() {
@@ -197,7 +240,7 @@
 
   function showFromPool(iso) {
     var items = viewPool();
-    var item = quoteForToday(items, iso, storedOverride(), mode);
+    var item = quoteForToday(items, iso, storedOverride(), sourceForPick());
     if (!item) {
       renderStatus("ネットから取得できませんでした");
       return;
