@@ -245,6 +245,7 @@
       renderStatus("ネットから取得できませんでした");
       return;
     }
+    markSeen(item.id);
     remember(iso, item);
     render(item, iso);
   }
@@ -289,8 +290,9 @@
   anotherBtn.addEventListener("click", function () {
     if (!current) return;
     var iso = getJstDateIso();
-    var next = pickReplacement(viewPool(), current.id);
+    var next = pickUnseen(viewPool(), current.id);
     if (!next) return;
+    markSeen(next.id);
     remember(iso, next);
     render(next, iso);
   });

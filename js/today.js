@@ -1,5 +1,15 @@
 var STORAGE_KEY = "meigen-today-v1";
 var KIND_KEY = "meigen-kind-v1";
+var HISTORY_KEY = "meigen-seen-v1";
+var memoryBag = {};
+var memoryStorageApi = {
+  getItem: function (key) {
+    return Object.prototype.hasOwnProperty.call(memoryBag, key) ? memoryBag[key] : null;
+  },
+  setItem: function (key, value) {
+    memoryBag[key] = String(value);
+  }
+};
 
 function getJstDateIso(now) {
   var date = now || new Date();
@@ -144,7 +154,161 @@ function quoteById(quotes, id) {
   return null;
 }
 
-function quoteForToday(quotes, iso, override, source, rand) {
+function resolveHistoryStorage(storage) {
+  if (storage && typeof storage.getItem === "function") return storage;
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.getItem(HISTORY_KEY);
+      return localStorage;
+    }
+  } catch (e) {}
+  return memoryStorageApi;
+}
+
+function emptyHistory() {
+  return { ids: [], lastId: null };
+}
+
+function normalizeHistory(data) {
+  var history = emptyHistory();
+  if (!data || typeof data !== "object") return history;
+  if (Array.isArray(data.ids)) {
+    var seen = {};
+    for (var i = 0; i < data.ids.length; i++) {
+      var id = data.ids[i];
+      if (typeof id !== "string" || !id || seen[id]) continue;
+      seen[id] = true;
+      history.ids.push(id);
+    }
+  }
+  if (typeof data.lastId === "string" && data.lastId) history.lastId = data.lastId;
+  return history;
+}
+
+function readRawHistory(store) {
+  try {
+    return { ok: true, raw: store.getItem(HISTORY_KEY) };
+  } catch (e) {
+    return { ok: false, raw: null };
+  }
+}
+
+function parseHistoryRaw(raw) {
+  if (!raw) return emptyHistory();
+  try {
+    return normalizeHistory(JSON.parse(raw));
+  } catch (e) {
+    return emptyHistory();
+  }
+}
+
+function readSeenHistory(storage) {
+  if (storage && typeof storage.getItem === "function") {
+    var given = readRawHistory(storage);
+    if (given.ok) return parseHistoryRaw(given.raw);
+    return parseHistoryRaw(readRawHistory(memoryStorageApi).raw);
+  }
+  var store = resolveHistoryStorage(null);
+  var primary = readRawHistory(store);
+  if (primary.ok && primary.raw) return parseHistoryRaw(primary.raw);
+  if (!primary.ok) return parseHistoryRaw(readRawHistory(memoryStorageApi).raw);
+  return parseHistoryRaw(readRawHistory(memoryStorageApi).raw);
+}
+
+function writeSeenHistory(history, storage) {
+  var payload = JSON.stringify(normalizeHistory(history));
+  if (storage && typeof storage.setItem === "function") {
+    try {
+      storage.setItem(HISTORY_KEY, payload);
+      return;
+    } catch (e) {
+      try {
+        memoryStorageApi.setItem(HISTORY_KEY, payload);
+      } catch (e2) {}
+      return;
+    }
+  }
+  var store = resolveHistoryStorage(null);
+  try {
+    store.setItem(HISTORY_KEY, payload);
+  } catch (e3) {
+    try {
+      memoryStorageApi.setItem(HISTORY_KEY, payload);
+    } catch (e4) {}
+  }
+}
+
+function seenIdMap(history) {
+  var map = {};
+  var ids = (history && history.ids) || [];
+  for (var i = 0; i < ids.length; i++) map[ids[i]] = true;
+  return map;
+}
+
+function poolIdMap(items) {
+  var map = {};
+  for (var i = 0; i < items.length; i++) {
+    if (items[i] && items[i].id) map[items[i].id] = true;
+  }
+  return map;
+}
+
+function unseenFromPool(items, seenMap) {
+  var out = [];
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    if (!item || !item.id || seenMap[item.id]) continue;
+    out.push(item);
+  }
+  return out;
+}
+
+function markSeen(id, storage) {
+  if (!id) return readSeenHistory(storage);
+  var history = readSeenHistory(storage);
+  if (history.ids.indexOf(id) === -1) history.ids.push(id);
+  history.lastId = id;
+  writeSeenHistory(history, storage);
+  return history;
+}
+
+function resetSeenForPool(items, storage) {
+  var history = readSeenHistory(storage);
+  var poolIds = poolIdMap(items || []);
+  var kept = [];
+  for (var i = 0; i < history.ids.length; i++) {
+    if (!poolIds[history.ids[i]]) kept.push(history.ids[i]);
+  }
+  history.ids = kept;
+  writeSeenHistory(history, storage);
+  return history;
+}
+
+function pickFromCandidates(candidates, excludeId, rand) {
+  var roll = rand || Math.random;
+  if (!candidates || candidates.length === 0) return null;
+  var others = [];
+  for (var i = 0; i < candidates.length; i++) {
+    if (candidates[i].id !== excludeId) others.push(candidates[i]);
+  }
+  var pool = others.length ? others : candidates;
+  return pool[Math.floor(roll() * pool.length)];
+}
+
+function pickUnseen(items, excludeId, rand, storage) {
+  if (!items || items.length === 0) return null;
+  var history = readSeenHistory(storage);
+  var seenMap = seenIdMap(history);
+  var candidates = unseenFromPool(items, seenMap);
+  if (!candidates.length) {
+    history = resetSeenForPool(items, storage);
+    candidates = items.slice();
+  }
+  var lastId = excludeId || history.lastId;
+  return pickFromCandidates(candidates, lastId, rand);
+}
+
+function quoteForToday(quotes, iso, override, source, rand, storage) {
   source = source || "stock";
   if (!quotes || quotes.length === 0) return null;
   if (override && override.date === iso) {
@@ -155,7 +319,7 @@ function quoteForToday(quotes, iso, override, source, rand) {
     }
   }
   var excludeId = override && override.id;
-  return pickReplacement(quotes, excludeId, rand);
+  return pickUnseen(quotes, excludeId, rand, storage);
 }
 
 function pickReplacement(quotes, currentId, rand) {
@@ -270,6 +434,7 @@ function xIntentUrl(quote) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     STORAGE_KEY: STORAGE_KEY,
+    HISTORY_KEY: HISTORY_KEY,
     getJstDateIso: getJstDateIso,
     formatJstDateJa: formatJstDateJa,
     dayNumber: dayNumber,
@@ -282,6 +447,11 @@ if (typeof module !== "undefined" && module.exports) {
     quoteById: quoteById,
     quoteForToday: quoteForToday,
     pickReplacement: pickReplacement,
+    readSeenHistory: readSeenHistory,
+    writeSeenHistory: writeSeenHistory,
+    markSeen: markSeen,
+    resetSeenForPool: resetSeenForPool,
+    pickUnseen: pickUnseen,
     composeXPost: composeXPost,
     xIntentUrl: xIntentUrl
   };
